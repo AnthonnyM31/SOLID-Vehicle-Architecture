@@ -11,8 +11,12 @@ namespace Best_Practices.Infraestructure.Factories
     {
         public override Vehicle Create()
         {
-            var builder = new CarBuilder();
-            return builder.Build();
+            // Usamos el Builder para garantizar que tenga las 20 propiedades y el año
+            return new CarBuilder()
+                .SetBrand("Ford")
+                .SetModel("Mustang")
+                .SetColor("Red")
+                .Build();
         }
     }
 }

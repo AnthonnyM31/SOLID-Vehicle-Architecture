@@ -1,21 +1,16 @@
 ﻿using Best_Practices.Infraestructure.Factories;
-using Best_Practices.Infraestructure.Singletons;
 using Best_Practices.Models;
 using Best_Practices.Repositories;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace Best_Practices.Controllers
 {
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;
-
         private readonly IVehicleRepository _vehicleRepository;
 
         public HomeController(IVehicleRepository vehicleRepository, ILogger<HomeController> logger)
@@ -27,7 +22,13 @@ namespace Best_Practices.Controllers
         public IActionResult Index()
         {
             var model = new HomeViewModel();
-            model.Vehicles = VehicleCollection.Instance.Vehicles;
+            
+            // --- CORRECCIÓN CRÍTICA ---
+            // Antes: model.Vehicles = VehicleCollection.Instance.Vehicles; 
+            // Ahora: Usamos el repositorio inyectado. Esto permite mockear datos.
+            model.Vehicles = _vehicleRepository.GetVehicles(); 
+            // --------------------------
+
             string error = Request.Query.ContainsKey("error") ? Request.Query["error"].ToString() : null;
             ViewBag.ErrorMessage = error;
 
@@ -37,16 +38,25 @@ namespace Best_Practices.Controllers
         [HttpGet]
         public IActionResult AddMustang()
         {
-            var factory = new FordMustangCreator();
-            var vehicle = factory.Create();
-            _vehicleRepository.AddVehicle(vehicle);
-            return Redirect("/");
+            return AddVehicleProcess(new FordMustangCreator());
         }
 
         [HttpGet]
         public IActionResult AddExplorer()
         {
-            var factory = new FordExplorerCreator();
+            return AddVehicleProcess(new FordExplorerCreator());
+        }
+
+        // REQUERIMIENTO: Nuevo endpoint para Ford Escape
+        [HttpGet]
+        public IActionResult AddEscape()
+        {
+            return AddVehicleProcess(new FordEscapeCreator());
+        }
+
+        // Refactorización: Método privado para evitar repetir código (DRY)
+        private IActionResult AddVehicleProcess(Creator factory)
+        {
             var vehicle = factory.Create();
             _vehicleRepository.AddVehicle(vehicle);
             return Redirect("/");
@@ -58,30 +68,28 @@ namespace Best_Practices.Controllers
             try
             {
                 var vehicle = _vehicleRepository.Find(id);
+                if (vehicle == null) throw new Exception("Vehicle not found");
                 vehicle.StartEngine();
                 return Redirect("/");
             }
             catch(Exception ex)
             {
-                ViewBag.ErrorMessage = ex.Message;
                 return Redirect($"/?error={ex.Message}");
             }
-          
         }
 
         [HttpGet]
         public IActionResult AddGas(string id)
         {
-
             try
             {
                 var vehicle = _vehicleRepository.Find(id);
+                if (vehicle == null) throw new Exception("Vehicle not found");
                 vehicle.AddGas();
                 return Redirect("/");
             }
             catch (Exception ex)
             {
-                ViewBag.ErrorMessage = ex.Message;
                 return Redirect($"/?error={ex.Message}");
             }
         }
@@ -92,23 +100,17 @@ namespace Best_Practices.Controllers
             try
             {
                 var vehicle = _vehicleRepository.Find(id);
+                if (vehicle == null) throw new Exception("Vehicle not found");
                 vehicle.StopEngine();
                 return Redirect("/");
             }
             catch(Exception ex)
             {
-                ViewBag.ErrorMessage = ex.Message;
                 return Redirect($"/?error={ex.Message}");
             }
-           
-           
         }
 
-
-        public IActionResult Privacy()
-        {
-            return View();
-        }
+        public IActionResult Privacy() => View();
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()

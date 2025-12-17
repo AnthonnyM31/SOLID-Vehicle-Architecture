@@ -8,7 +8,9 @@
     <h1 class="display-4">Welcome</h1>
     <p>Learn about <a href="https://docs.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
     @if(!string.IsNullOrEmpty(ViewBag.ErrorMessage)) {
-        @ViewBag.ErrorMessage
+        <div class="alert alert-danger">
+            @ViewBag.ErrorMessage
+        </div>
     }
     <table class="table">
         <thead>
@@ -23,44 +25,47 @@
         </thead>
         @foreach (var vehicle in Model.Vehicles)
         {
-    <tr>
-        <td>
-            @vehicle.ID
-        </td>
-        <td>
-            @(vehicle.GetType().Name)
-        </td>
-        <td>
-            @vehicle.Brand
-        </td>
-        <td>
-            @vehicle.Model
-        </td>
-        <td>
-            @vehicle.Color
-        </td>
-        <td>
-            @vehicle.Gas.ToString("N1")
-        </td>
-        <td>
-            @(vehicle.IsEngineOn() ? "Encendido": "Apagado")
-        </td>
-        <td>
-            @if (vehicle.IsEngineOn())
-            {
-                <a href="/Home/StopEngine?id=@vehicle.ID">Stop Engine</a> }
-            else
-            {
-                <a href="/Home/StartEngine?id=@vehicle.ID">Start Engine</a>
-            }
+            <tr>
+                <td>
+                    @vehicle.ID
+                </td>
+                <td>
+                    @(vehicle.GetType().Name)
+                </td>
+                <td>
+                    @vehicle.Brand
+                </td>
+                <td>
+                    @vehicle.Model
+                </td>
+                <td>
+                    @vehicle.Color
+                </td>
+                <td>
+                    @vehicle.Gas.ToString("N1")
+                </td>
+                <td>
+                    @(vehicle.IsEngineOn() ? "Encendido": "Apagado")
+                </td>
+                <td>
+                    @if (vehicle.IsEngineOn())
+                    {
+                        <a href="/Home/StopEngine?id=@vehicle.ID">Stop Engine</a> }
+                    else
+                    {
+                        <a href="/Home/StartEngine?id=@vehicle.ID">Start Engine</a>
+                    }
 
-            <a href="/Home/AddGas?id=@vehicle.ID">LLenar tanque</a>
+                    | <a href="/Home/AddGas?id=@vehicle.ID">Llenar tanque</a>
 
-        </td>
-    </tr>
+                </td>
+            </tr>
         }
     </table>
 
-    <a href="/Home/AddMustang">Add Mustang</a>
-    <a href="/Home/AddExplorer">Add Explorer</a>
+    <br />
+    <a href="/Home/AddMustang" class="btn btn-primary">Add Mustang</a>
+    <a href="/Home/AddExplorer" class="btn btn-primary">Add Explorer</a>
+    
+    <a href="/Home/AddEscape" class="btn btn-danger">Add Ford Escape</a>
 </div>
